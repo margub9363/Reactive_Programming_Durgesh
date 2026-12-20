@@ -1,12 +1,16 @@
 package com.example.Reactive_programming.demo;
 
+import com.example.Reactive_programming.demo.service.FluxLearnService;
 import org.junit.jupiter.api.Test;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
+import java.sql.SQLOutput;
 import java.util.function.Consumer;
 
 @SpringBootTest
@@ -69,6 +73,73 @@ class DemoApplicationTests {
 	}
 
 
+	@Autowired
+	private FluxLearnService fluxLearnService;
 
+
+	@Test
+	void simpleFluxTest() {
+		this.fluxLearnService.getFlux().subscribe(data -> {
+			System.out.println(data);
+			System.out.println("Done with Simple Flux Test");
+		});
+	}
+
+	//	Testing Flux from Iterable
+	@Test
+	void testing_getFluxItems(){
+		this.fluxLearnService.getFluxItems().subscribe(System.out::println);
+	}
+
+	@Test
+	void testing_mapFluxOperator_example() {
+		this.fluxLearnService.mapFluxOperator_example().log().subscribe(System.out::println);
+	}
+
+	//	testing with StepVerifier
+	@Test
+	void testing_mapFluxOperator_example_with_step_verifier() {
+		Flux<String> flux = fluxLearnService.getFlux();
+		StepVerifier.create(flux).expectNextCount(4).expectComplete().verify();
+	}
+
+	// this will fail
+	@Test
+	void testing_mapFluxOperator_example_with_step_verifier_() {
+		Flux<String> flux = fluxLearnService.getFlux();
+		StepVerifier
+				.create(flux)
+				.expectNextCount(4)
+				.expectNext("Tannu")
+				.expectComplete()
+				.verify();
+
+	}
+
+	// this will fail
+	@Test
+	void testing_mapFluxOperator_example_with_step_verifier_2_fix_() {
+		Flux<String> flux = fluxLearnService.getFlux();
+		StepVerifier
+				.create(flux)
+				.expectNext("Rahman")
+				.expectNext("Tannu")
+				.expectNext("Gabbar")
+				.expectNext("Rocky")
+				.verifyComplete();
+
+	}
+
+	// this will fail
+	@Test
+	void testing_mapFluxOperator_example_with_step_verifier_2_fix() {
+		Flux<String> flux = fluxLearnService.getFlux();
+		StepVerifier
+				.create(flux)
+				.expectNextCount(2)
+				.expectNext("Gabbar","Rocky")
+				.verifyComplete();
+
+	}
 
 }
